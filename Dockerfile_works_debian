@@ -1,0 +1,22 @@
+ARG pythonVer=python:3.15-rc-slim
+FROM public.ecr.aws/docker/library/${pythonVer} AS builder
+
+# Set working directory
+WORKDIR /app
+
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends \
+        build-essential \
+        python3-dev && \
+    rm -rf /var/lib/apt/lists/*
+
+COPY requirements.txt .
+
+RUN python3 -m pip install --upgrade pip setuptools wheel && \
+    python3 -m pip install --no-cache-dir -r requirements.txt
+
+RUN sr3 add subscribe/hpfx_amis.conf && \
+    mkdir /tmp/hpfx_amis  
+   # sr3 --no 7 foreground subscribe/hpfx_amis
+#ENTRYPOINT ["sr3", "--no 7 foreground subscribe/hpfx_amis"]
+ENTRYPOINT ["sr3", "run"]
